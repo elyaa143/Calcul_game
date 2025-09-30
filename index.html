@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Calcule Mental</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-image: url('.//board-5599231_1280.webp');
+      background-size: cover;
+      background-position: center;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.5s ease-in-out;
+    }
+
+    .app-container {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      padding: 40px;
+      width: 95%;
+      max-width: 600px; /* Increased width */
+      text-align: center;
+    }
+
+    .title {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 15px;
+    }
+
+    .title img {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .icon-left {
+      transform: scaleX(-1);
+    }
+
+    h1 {
+      font-size: 2em;
+      margin: 0;
+      color: #333;
+    }
+
+    .gender-form {
+      margin-bottom: 20px;
+    }
+
+    .gender-form label {
+      margin: 0 10px;
+      font-size: 1.1em;
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+      font-size: 1em;
+      margin: 15px 0;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1em;
+      cursor: pointer;
+      margin: 5px;
+      transition: background 0.3s;
+    }
+
+    .timer {
+      font-size: 1.2em;
+      margin: 10px 0;
+    }
+
+    .result {
+      font-size: 1.3em;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    /* Themes */
+    .girl-theme {
+      --main-bg: #ffe6f0;
+      --primary: #f8a5c2;
+      --accent: #d63384;
+    }
+
+    .boy-theme {
+      --main-bg: #e6f2ff;
+      --primary: #7abaff;
+      --accent: #19568d;
+    }
+
+    .app-container {
+      background-color: var(--main-bg);
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn:hover {
+      background-color: var(--accent);
+    }
+
+    .question {
+      font-size: 1.3em;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="app">
+    <div class="gender-form">
+      <label><input type="radio" name="gender" value="girl" onclick="setGender('girl')"> 👧 Girl</label>
+      <label><input type="radio" name="gender" value="boy" onclick="setGender('boy')"> 👦 Boy</label>
+    </div>
+
+    <div class="title">
+      <img src="./15367809.png" alt="icon-left" class="icon-left">
+      <h1>Calcule Mental</h1>
+      <img src="./15367809.png" alt="icon-right">
+    </div>
+
+    <button class="btn" id="startbtn" onclick="startGame()">Start Game</button>
+
+    <div id="game-container" style="display: none;">
+      <div class="question" id="question">Question appears here</div>
+      <input type="number" id="answer" placeholder="Ta réponse">
+      <div class="timer" id="timer">Temps restant: 10s</div>
+      <button class="btn" onclick="submitAnswer()">Suivant</button>
+    </div>
+
+    <div id="result-container" style="display: none;">
+      <div class="result" id="finalmessage"></div>
+      <button class="btn" onclick="restartGame()">Recommencer</button>
+    </div>
+  </div>
+
+  <script>
+    let score = 0;
+    let question = 0;
+    let correctAnswer = 0;
+    let countdown;
+    let timeLeft = 10;
+    let userGender = '';
+
+    function setGender(gender) {
+      userGender = gender;
+      document.body.classList.remove('boy-theme', 'girl-theme');
+      document.body.classList.add(`${gender}-theme`);
+      document.querySelector('.gender-form').style.display = 'none';
+    }
+
+    function startGame() {
+      if (!userGender) return;
+      document.getElementById('startbtn').style.display = 'none';
+      document.getElementById('game-container').style.display = 'block';
+      document.getElementById('result-container').style.display = 'none';
+      score = 0;
+      question = 0;
+      generateQuestion();
+      startTimer();
+    }
+
+    function generateQuestion() {
+      const nbr1 = Math.floor(Math.random() * 10);
+      const nbr2 = Math.floor(Math.random() * 10);
+      correctAnswer = nbr1 + nbr2;
+      document.getElementById('question').textContent = `${nbr1} + ${nbr2} = ?`;
+      document.getElementById('answer').value = '';
+      document.getElementById('answer').focus();
+      resetTimer();
+    }
+
+    function startTimer() {
+      timeLeft = 10;
+      document.getElementById('timer').textContent = `Temps restant: ${timeLeft}s`;
+      clearInterval(countdown);
+      countdown = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').textContent = `Temps restant: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(countdown);
+          submitAnswer();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      clearInterval(countdown);
+      startTimer();
+    }
+
+    function submitAnswer() {
+      const userAnswer = Number(document.getElementById('answer').value);
+      if (userAnswer === correctAnswer) score++;
+      question++;
+      if (question < 10) {
+        generateQuestion();
+      } else {
+        endGame();
+      }
+    }
+
+    function endGame() {
+      clearInterval(countdown);
+      document.getElementById('game-container').style.display = 'none';
+      document.getElementById('result-container').style.display = 'block';
+      let message = score >= 7 ? "👏 Bravo ! Bien joué." : "😕 Essaie encore.";
+      document.getElementById('finalmessage').textContent = `${message} Score: ${score}/10`;
+    }
+
+    function restartGame() {
+      document.getElementById('result-container').style.display = 'none';
+      document.getElementById('startbtn').style.display = 'inline-block';
+      document.querySelector('.gender-form').style.display = 'flex';
+    }
+
+    document.getElementById('answer').addEventListener('keyup', function (e) {
+      if (e.key === 'Enter') submitAnswer();
+    });
+  </script>
+</body>
+</html>
